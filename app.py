@@ -353,11 +353,16 @@ with center_col:
 
     st_folium(
         m,
-        height=330,
+        height=320,
         use_container_width=True,
         returned_objects=[],
         key=f"map_{state}_{district}_{base_yr}_{curr_yr}_{layer_op}"
     )
+    st.markdown(
+        "<div style='font-size:10.5px; color:#6b7280; margin-top:2px;'>⏳ Loading Classification layer may take some time. Please wait for it to load.</div>",
+        unsafe_allow_html=True
+    )
+
 
 with right_col:
     st.markdown("<div class='sec-title'>📈 Detailed Results</div>", unsafe_allow_html=True)
@@ -399,6 +404,10 @@ with right_col:
                     ha='center', va='bottom', fontsize=6.2)
     plt.tight_layout()
     st.pyplot(fig)
+    st.markdown(
+        "<div style='font-size:10.5px; color:#6b7280; margin-top:2px;'>⏳ Wait for the bar graph and stats to refresh if you have changed the district.</div>",
+        unsafe_allow_html=True
+    )
 
 st.markdown("""
 <div class="footer-box">
