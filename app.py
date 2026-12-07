@@ -118,7 +118,7 @@ DISTRICT_F1_SCORES = {
 YEARS_LIST = [2022, 2023, 2024, 2025]
 
 districts_fc = ee.FeatureCollection('users/GEOINFORMERS/India/India_Districts_April2020-2')
-buildings_fc = ee.FeatureCollection('GOOGLE/Research/open-buildings/v3/polygons').filter('confidence >= 0.65')
+open_bldgs_temporal = ee.ImageCollection('GOOGLE/Research/open-buildings-temporal/v1')
 
 def get_forest_non_tof_mask():
     rfa = ee.FeatureCollection('projects/ee-geoinformers/assets/RecordedForestArea/RFA_Odisha')
@@ -141,8 +141,13 @@ def load_district(state, district_name):
             .simplify(1000))
 
 def get_building_mask(region):
-    district_bldgs = buildings_fc.filterBounds(region)
-    return ee.Image().byte().paint(district_bldgs, 1).unmask(0)
+    # Use 2023 (latest static baseline) or match year; building_presence >= 0.50 is reliable
+    bldg_img = (open_bldgs_temporal
+                .filter(ee.Filter.date('2023-01-01', '2024-01-01'))
+                .filterBounds(region)
+                .select('building_presence')
+                .mosaic())
+    return bldg_img.gte(0.50).unmask(0)
 
 def load_exported_tof(district_name, year, region, bldg_mask):
     asset_id = f"{ASSET_FOLDER}/TreeCover_{district_name}_{year}"
