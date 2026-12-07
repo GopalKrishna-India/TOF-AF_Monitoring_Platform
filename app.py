@@ -36,7 +36,13 @@ init_ee()
 
 st.markdown("""
 <style>
-
+  .block-container {
+      padding-top: 3.5rem !important;
+      padding-bottom: 0.5rem !important;
+      padding-left: 1.2rem !important;
+      padding-right: 1.2rem !important;
+      max-width: 1500px;
+  }
   /* Clean, non-overlapping compact sidebar spacing */
   [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-testid="stVerticalBlock"] {
       gap: 0.5rem !important;
@@ -48,15 +54,6 @@ st.markdown("""
       min-height: 32px !important;
       height: 32px !important;
       font-size: 12.5px !important;
-  }
-
-
-  .block-container {
-      padding-top: 3.5rem !important;
-      padding-bottom: 0.5rem !important;
-      padding-left: 1.2rem !important;
-      padding-right: 1.2rem !important;
-      max-width: 1500px;
   }
   .header-box {
       background: #ffffff;
@@ -88,7 +85,6 @@ st.markdown("""
       color: #374151;
       line-height: 1.35;
   }
-  /* Compact Leaflet layer control */
   .leaflet-control-layers {
       font-size: 11px !important;
       padding: 4px 6px !important;
@@ -243,8 +239,6 @@ def get_district_bundle(state, district_name, base_year, current_year):
     }).getInfo()
 
     centroid = region.centroid(100).coordinates().getInfo()
-
-    # Mask value 0 (Non-tree) on change_map so satellite basemap shows clearly underneath
     change_masked = change_map.selfMask()
 
     tile_urls = {
@@ -281,7 +275,7 @@ with left_col:
 
     st.markdown(
         "<div style='font-size:10px; color:#6b7280; line-height:1.3; margin:2px 0 4px 0;'>"
-        "ℹ️ 2026 data will be added after year-end (annual Satellite Embedding dataset)."
+        "ℹ️ Data for 2026 will be available after the completion of the year, as the methodology uses annual Satellite Embedding datasets."
         "</div>",
         unsafe_allow_html=True
     )
@@ -295,28 +289,6 @@ with left_col:
       <span style="display:inline-block;width:8px;height:8px;background:#00ff00;"></span> Gain
       <span style="display:inline-block;width:8px;height:8px;background:#ff0000;margin-left:10px;"></span> Loss
       <span style="display:inline-block;width:8px;height:8px;background:#006400;margin-left:10px;"></span> Stable Tree<br>
-      <b>TOF - AF & Forest Cover:</b><br>
-      <span style="display:inline-block;width:8px;height:8px;background:#00aa00;"></span> Total Base
-      <span style="display:inline-block;width:8px;height:8px;background:#006400;margin-left:8px;"></span> Total Curr<br>
-      <span style="display:inline-block;width:8px;height:8px;background:#ffd700;"></span> TOF Base
-      <span style="display:inline-block;width:8px;height:8px;background:#ff8c00;margin-left:10px;"></span> TOF Curr<br>
-      <span style="display:inline-block;width:8px;height:8px;background:#0d9488;"></span> Forest and Non-TOF Trees
-    </div>
-    <div style="font-size:10px; color:#6b7280; margin-top:3px;">
-      💡 Hover/click the top-right layer icon on the map to toggle layers.
-    </div>
-    """, unsafe_allow_html=True)
-
-
-    layer_op = st.slider("Overlay Opacity", 0.1, 1.0, 0.85, 0.05)
-
-    st.markdown("""
-    <div style="background:#f9fafb; border:1px solid #e5e7eb; border-radius:5px; padding:6px 8px; font-size:10.5px; line-height:1.4; margin-top:4px;">
-      <b>🗺️ Legend</b><br>
-      <b>TOF Change:</b><br>
-      <span style="display:inline-block;width:8px;height:8px;background:#00ff00;"></span> Gain
-      <span style="display:inline-block;width:8px;height:8px;background:#ff0000;margin-left:12px;"></span> Loss
-      <span style="display:inline-block;width:8px;height:8px;background:#006400;margin-left:12px;"></span> Stable Tree<br>
       <b>TOF - AF & Forest Cover:</b><br>
       <span style="display:inline-block;width:8px;height:8px;background:#00aa00;"></span> Total Base
       <span style="display:inline-block;width:8px;height:8px;background:#006400;margin-left:8px;"></span> Total Curr<br>
@@ -354,11 +326,10 @@ with center_col:
         </div>
         """, unsafe_allow_html=True)
 
-    # Map with collapsed LayerControl and hidden raw basemap URL
     m = folium.Map(
         location=[centroid[1], centroid[0]],
         zoom_start=9,
-        max_zoom=14,
+        max_zoom=12,
         tiles=None
     )
 
@@ -368,7 +339,7 @@ with center_col:
         name='Google Satellite Hybrid',
         overlay=False,
         control=False,
-        max_zoom=14
+        max_zoom=12
     ).add_to(m)
 
     layers_spec = [
@@ -390,7 +361,7 @@ with center_col:
             control=True,
             show=show,
             opacity=op,
-            max_zoom=14
+            max_zoom=12
         ).add_to(m)
 
     folium.LayerControl(position='topright', collapsed=True).add_to(m)
@@ -403,10 +374,9 @@ with center_col:
         key=f"map_{state}_{district}_{base_yr}_{curr_yr}_{layer_op}"
     )
     st.markdown(
-        "<div style='font-size:10.5px; color:#6b7280; margin-top:2px;'>⏳ Loading Classification layer may take some time. Please wait for it to load.</div>",
+        "<div style='font-size:10.5px; color:#6b7280; margin-top:2px;'>⏳ Loading Classification layer may take some time, Please wait to load.</div>",
         unsafe_allow_html=True
     )
-
 
 with right_col:
     st.markdown("<div class='sec-title'>📈 Detailed Results</div>", unsafe_allow_html=True)
@@ -416,46 +386,4 @@ with right_col:
       <b>District Area:</b> {s['DistrictArea_ha']} ha<br>
       <b>Total Tree Cover:</b> {s['TotalTreeAreaCurrent_ha']} ha ({s['TotalTreeCoverPercent']}%)<br>
       <b>TOF & Agroforestry:</b> {s['TOFAreaCurrent_ha']} ha<br>
-      <b>Forest & Non-TOF Trees:</b> {s['ForestNonTOFArea_ha']} ha<br>
-      <b>TOF Gain / Loss:</b> +{s['TreeGain_ha']} / -{s['TreeLoss_ha']} ha<br>
-      <b>TOF Net Change:</b> {s['NetChange_ha']} ha<br>
-      <b>Accuracy (F1 Score):</b> {s['F1Score']} %
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown("<div class='sec-title'>📊 Area Comparison</div>", unsafe_allow_html=True)
-    fig, ax = plt.subplots(figsize=(3.4, 2.2), dpi=110)
-    labels = [f'Total\n{base_yr}', f'Total\n{curr_yr}', f'TOF\n{base_yr}', f'TOF\n{curr_yr}', 'Forest &\nNon-TOF']
-    values = [
-        float(s['TotalTreeAreaBase_ha']),
-        float(s['TotalTreeAreaCurrent_ha']),
-        float(s['TOFAreaBase_ha']),
-        float(s['TOFAreaCurrent_ha']),
-        float(s['ForestNonTOFArea_ha'])
-    ]
-    colors = ['#1B5E20', '#43A047', '#FBC02D', '#F57F17', '#0D9488']
-    bars = ax.bar(labels, values, color=colors, width=0.52)
-    ax.set_title(f"Area Comparison ({district.upper()})", fontsize=8.5, fontweight='bold')
-    ax.set_ylabel("Area (ha)", fontsize=7.5)
-    ax.tick_params(axis='both', labelsize=6.8)
-    ax.spines['top'].set_visible(False)
-    ax.spines['right'].set_visible(False)
-    for bar in bars:
-        h = bar.get_height()
-        ax.annotate(f'{int(h):,}',
-                    xy=(bar.get_x() + bar.get_width() / 2, h),
-                    xytext=(0, 2), textcoords="offset points",
-                    ha='center', va='bottom', fontsize=6.2)
-    plt.tight_layout()
-    st.pyplot(fig)
-    st.markdown(
-        "<div style='font-size:10.5px; color:#6b7280; margin-top:2px;'>⏳ Wait for the bar graph and stats to refresh if you have changed the district.</div>",
-        unsafe_allow_html=True
-    )
-
-st.markdown("""
-<div class="footer-box">
-  <div><b>🛰️ Methodology:</b> Trees Outside Forest and Agroforestry (TOF-AF) cover is mapped using supervised machine learning applied to Google’s 10 m Satellite Embedding dataset (61-band AI feature representations). District-level classification accuracy is evaluated against an independent validation sample using the F1 score.</div>
-  <div style="margin-top:2px;"><b>⚠️ Limitations:</b> While 10 m resolution captures block plantations, orchards, and linear agroforestry effectively, isolated single trees and sparsely scattered canopies may experience omission or commission errors due to sub-pixel mixing.</div>
-</div>
-""", unsafe_allow_html=True)
+      <b>Forest & Non
