@@ -334,7 +334,7 @@ with center_col:
     m = folium.Map(
         location=[centroid[1], centroid[0]],
         zoom_start=9,
-        max_zoom=12,
+        max_zoom=13,
         tiles=None
     )
 
