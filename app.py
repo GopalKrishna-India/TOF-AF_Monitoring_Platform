@@ -386,4 +386,46 @@ with right_col:
       <b>District Area:</b> {s['DistrictArea_ha']} ha<br>
       <b>Total Tree Cover:</b> {s['TotalTreeAreaCurrent_ha']} ha ({s['TotalTreeCoverPercent']}%)<br>
       <b>TOF & Agroforestry:</b> {s['TOFAreaCurrent_ha']} ha<br>
-      <b>Forest & Non
+      <b>Forest & Non-TOF Trees:</b> {s['ForestNonTOFArea_ha']} ha<br>
+      <b>TOF Gain / Loss:</b> +{s['TreeGain_ha']} / -{s['TreeLoss_ha']} ha<br>
+      <b>TOF Net Change:</b> {s['NetChange_ha']} ha<br>
+      <b>Accuracy (F1 Score):</b> {s['F1Score']} %
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("<div class='sec-title'>📊 Area Comparison</div>", unsafe_allow_html=True)
+    fig, ax = plt.subplots(figsize=(3.4, 2.1), dpi=110)
+    labels = [f'Total\n{base_yr}', f'Total\n{curr_yr}', f'TOF\n{base_yr}', f'TOF\n{curr_yr}', 'Forest &\nNon-TOF']
+    values = [
+        float(s['TotalTreeAreaBase_ha']),
+        float(s['TotalTreeAreaCurrent_ha']),
+        float(s['TOFAreaBase_ha']),
+        float(s['TOFAreaCurrent_ha']),
+        float(s['ForestNonTOFArea_ha'])
+    ]
+    colors = ['#1B5E20', '#43A047', '#FBC02D', '#F57F17', '#0D9488']
+    bars = ax.bar(labels, values, color=colors, width=0.52)
+    ax.set_title(f"Area Comparison ({district.upper()})", fontsize=8.5, fontweight='bold')
+    ax.set_ylabel("Area (ha)", fontsize=7.5)
+    ax.tick_params(axis='both', labelsize=6.8)
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    for bar in bars:
+        h = bar.get_height()
+        ax.annotate(f'{int(h):,}',
+                    xy=(bar.get_x() + bar.get_width() / 2, h),
+                    xytext=(0, 2), textcoords="offset points",
+                    ha='center', va='bottom', fontsize=6.2)
+    plt.tight_layout()
+    st.pyplot(fig)
+    st.markdown(
+        "<div style='font-size:10.5px; color:#6b7280; margin-top:2px;'>⏳ Wait for bar graph and stats to refresh, if you have changed the district.</div>",
+        unsafe_allow_html=True
+    )
+
+st.markdown("""
+<div class="footer-box">
+  <div><b>🛰️ Methodology:</b> Trees Outside Forest and Agroforestry (TOF-AF) cover is mapped using supervised machine learning applied to Google’s 10 m Satellite Embedding dataset (61-band AI feature representations). District-level classification accuracy is evaluated against an independent validation sample using the F1 score.</div>
+  <div style="margin-top:2px;"><b>⚠️ Limitations:</b> While 10 m resolution captures block plantations, orchards, and linear agroforestry effectively, isolated single trees and sparsely scattered canopies may experience omission or commission errors due to sub-pixel mixing.</div>
+</div>
+""", unsafe_allow_html=True)
