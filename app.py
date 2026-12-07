@@ -37,24 +37,19 @@ init_ee()
 st.markdown("""
 <style>
 
-  /* Tighten spacing ONLY in the left sidebar column */
+  /* Clean, non-overlapping compact sidebar spacing */
   [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-testid="stVerticalBlock"] {
-      gap: 0.25rem !important;
+      gap: 0.5rem !important;
   }
   [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-testid="stWidgetLabel"] {
-      min-height: 0px !important;
-      margin-bottom: 1px !important;
-      padding-bottom: 0px !important;
-  }
-  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-testid="stWidgetLabel"] p {
-      font-size: 11.5px !important;
-      line-height: 1.1 !important;
+      margin-bottom: 2px !important;
   }
   [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-baseweb="select"] > div {
-      min-height: 30px !important;
-      height: 30px !important;
-      font-size: 12px !important;
+      min-height: 32px !important;
+      height: 32px !important;
+      font-size: 12.5px !important;
   }
+
 
   .block-container {
       padding-top: 3.5rem !important;
@@ -277,19 +272,40 @@ st.markdown("""
 left_col, center_col, right_col = st.columns([0.95, 2.4, 1.1], gap="small")
 
 with left_col:
-    st.markdown("<div class='sec-title'>📍 Location & Period</div>", unsafe_allow_html=True)
+    st.markdown("<div class='sec-title' style='margin-bottom:2px;'>📍 Location & Period</div>", unsafe_allow_html=True)
     state = st.selectbox("State", list(TARGET_DISTRICTS.keys()), index=2)
     district = st.selectbox("District", TARGET_DISTRICTS[state], index=0)
     c1, c2 = st.columns(2)
     base_yr = c1.selectbox("Base Yr", YEARS_LIST, index=0)
     curr_yr = c2.selectbox("Curr Yr", YEARS_LIST, index=3)
-    
+
     st.markdown(
-        "<div style='font-size:10px; color:#6b7280; line-height:1.25; margin-top:-6px; margin-bottom:2px;'>"
-        "ℹ️ Data for 2026 will be available after the completion of the year, as the methodology uses annual Satellite Embedding datasets."
+        "<div style='font-size:10px; color:#6b7280; line-height:1.3; margin:2px 0 4px 0;'>"
+        "ℹ️ 2026 data will be added after year-end (annual Satellite Embedding dataset)."
         "</div>",
         unsafe_allow_html=True
     )
+
+    layer_op = st.slider("Overlay Opacity", 0.1, 1.0, 0.85, 0.05)
+
+    st.markdown("""
+    <div style="background:#f9fafb; border:1px solid #e5e7eb; border-radius:5px; padding:6px 8px; font-size:10.5px; line-height:1.4;">
+      <b>🗺️ Legend</b><br>
+      <b>TOF Change:</b><br>
+      <span style="display:inline-block;width:8px;height:8px;background:#00ff00;"></span> Gain
+      <span style="display:inline-block;width:8px;height:8px;background:#ff0000;margin-left:10px;"></span> Loss
+      <span style="display:inline-block;width:8px;height:8px;background:#006400;margin-left:10px;"></span> Stable Tree<br>
+      <b>TOF - AF & Forest Cover:</b><br>
+      <span style="display:inline-block;width:8px;height:8px;background:#00aa00;"></span> Total Base
+      <span style="display:inline-block;width:8px;height:8px;background:#006400;margin-left:8px;"></span> Total Curr<br>
+      <span style="display:inline-block;width:8px;height:8px;background:#ffd700;"></span> TOF Base
+      <span style="display:inline-block;width:8px;height:8px;background:#ff8c00;margin-left:10px;"></span> TOF Curr<br>
+      <span style="display:inline-block;width:8px;height:8px;background:#0d9488;"></span> Forest and Non-TOF Trees
+    </div>
+    <div style="font-size:10px; color:#6b7280; margin-top:3px;">
+      💡 Hover/click the top-right layer icon on the map to toggle layers.
+    </div>
+    """, unsafe_allow_html=True)
 
 
     layer_op = st.slider("Overlay Opacity", 0.1, 1.0, 0.85, 0.05)
