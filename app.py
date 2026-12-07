@@ -263,6 +263,13 @@ with left_col:
     c1, c2 = st.columns(2)
     base_yr = c1.selectbox("Base Yr", YEARS_LIST, index=0)
     curr_yr = c2.selectbox("Curr Yr", YEARS_LIST, index=3)
+    
+    st.markdown(
+        "<div style='font-size:10px; color:#6b7280; line-height:1.3; margin-top:-2px; margin-bottom:4px;'>"
+        "ℹ️ Data for 2026 will be available after the completion of the year, as the methodology uses annual Satellite Embedding datasets."
+        "</div>",
+        unsafe_allow_html=True
+    )
 
     layer_op = st.slider("Overlay Opacity", 0.1, 1.0, 0.85, 0.05)
 
