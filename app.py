@@ -36,6 +36,26 @@ init_ee()
 
 st.markdown("""
 <style>
+
+  /* Tighten spacing ONLY in the left sidebar column */
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-testid="stVerticalBlock"] {
+      gap: 0.25rem !important;
+  }
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-testid="stWidgetLabel"] {
+      min-height: 0px !important;
+      margin-bottom: 1px !important;
+      padding-bottom: 0px !important;
+  }
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-testid="stWidgetLabel"] p {
+      font-size: 11.5px !important;
+      line-height: 1.1 !important;
+  }
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-baseweb="select"] > div {
+      min-height: 30px !important;
+      height: 30px !important;
+      font-size: 12px !important;
+  }
+
   .block-container {
       padding-top: 3.5rem !important;
       padding-bottom: 0.5rem !important;
@@ -265,11 +285,12 @@ with left_col:
     curr_yr = c2.selectbox("Curr Yr", YEARS_LIST, index=3)
     
     st.markdown(
-        "<div style='font-size:10px; color:#6b7280; line-height:1.3; margin-top:-2px; margin-bottom:4px;'>"
+        "<div style='font-size:10px; color:#6b7280; line-height:1.25; margin-top:-6px; margin-bottom:2px;'>"
         "ℹ️ Data for 2026 will be available after the completion of the year, as the methodology uses annual Satellite Embedding datasets."
         "</div>",
         unsafe_allow_html=True
     )
+
 
     layer_op = st.slider("Overlay Opacity", 0.1, 1.0, 0.85, 0.05)
 
