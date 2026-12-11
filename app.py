@@ -379,7 +379,7 @@ with center_col:
         use_container_width=True,
         returned_objects=[],
         feature_group_to_add=fg,
-        key=f"map_{state}_{district}_{base_yr}_{curr_yr}_{layer_op}"
+        key=f"map_{state}_{district}_{base_yr}_{curr_yr}"
     )
     st.markdown(
         "<div style='font-size:10.5px; color:#6b7280; margin-top:2px;'>⏳ Loading Classification layer may take some time, Please wait to load.</div>",
