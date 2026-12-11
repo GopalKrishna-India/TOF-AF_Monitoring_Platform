@@ -332,7 +332,7 @@ with center_col:
         </div>
         """, unsafe_allow_html=True)
 
-    m = folium.Map(
+        m = folium.Map(
         location=[centroid[1], centroid[0]],
         zoom_start=9,
         max_zoom=14,
@@ -358,7 +358,6 @@ with center_col:
         (tile_urls['boundary'], 'Boundary', True, 1.0),
     ]
 
-    fg = folium.FeatureGroup(name="Classification Layers")
     for url, name, show, op in layers_spec:
         folium.raster_layers.TileLayer(
             tiles=url,
@@ -369,18 +368,19 @@ with center_col:
             show=show,
             opacity=op,
             max_zoom=14
-        ).add_to(fg)
+        ).add_to(m)
 
-    folium.LayerControl(position='topright', collapsed=True).add_to(m)
+    lc = folium.LayerControl(position='topright', collapsed=True)
 
     st_folium(
         m,
         height=320,
         use_container_width=True,
         returned_objects=[],
-        feature_group_to_add=fg,
+        layer_control=lc,
         key=f"map_{state}_{district}_{base_yr}_{curr_yr}"
     )
+
     st.markdown(
         "<div style='font-size:10.5px; color:#6b7280; margin-top:2px;'>⏳ Loading Classification layer may take some time, Please wait to load.</div>",
         unsafe_allow_html=True
