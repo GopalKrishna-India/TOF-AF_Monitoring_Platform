@@ -358,20 +358,6 @@ with center_col:
         (tile_urls['boundary'], 'Boundary', True, 1.0),
     ]
 
-    for url, name, show, op in layers_spec:
-        folium.raster_layers.TileLayer(
-            tiles=url,
-            attr='Google Earth Engine',
-            name=name,
-            overlay=True,
-            control=True,
-            show=show,
-            opacity=op,
-            max_zoom=14
-        ).add_to(m)
-
-    folium.LayerControl(position='topright', collapsed=True).add_to(m)
-
     fg = folium.FeatureGroup(name="Classification Layers")
     for url, name, show, op in layers_spec:
         folium.raster_layers.TileLayer(
@@ -382,8 +368,10 @@ with center_col:
             control=True,
             show=show,
             opacity=op,
-            max_zoom=12
+            max_zoom=14
         ).add_to(fg)
+
+    folium.LayerControl(position='topright', collapsed=True).add_to(m)
 
     st_folium(
         m,
