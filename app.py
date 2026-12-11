@@ -309,6 +309,20 @@ with left_col:
 s, centroid, tile_urls = get_district_bundle(state, district, base_yr, curr_yr)
 
 with center_col:
+    fg = folium.FeatureGroup(name="Classification Layers")
+    for url, name, show, op in layers_spec:
+        folium.raster_layers.TileLayer(
+            tiles=url,
+            attr='Google Earth Engine',
+            name=name,
+            overlay=True,
+            control=True,
+            show=show,
+            opacity=op,
+            max_zoom=12
+        ).add_to(fg)
+
+    
     st.markdown(f"<div class='sec-title'>📊 Analysis Summary (for Selected Current Year), {district}</div>", unsafe_allow_html=True)
     cards = [
         ('📐', 'District Area', f"{s['DistrictArea_ha']} ha", '#ecfdf5'),
@@ -376,6 +390,7 @@ with center_col:
         height=320,
         use_container_width=True,
         returned_objects=[],
+        feature_group_to_add=fg,
         key=f"map_{state}_{district}_{base_yr}_{curr_yr}_{layer_op}"
     )
     st.markdown(
